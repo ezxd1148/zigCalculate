@@ -2,6 +2,7 @@ const std = @import("std");
 const builtin = @import("builtin");
 const terminal = @import("terminal.zig");
 const operations = @import("operations.zig");
+const parser = @import("parser.zig");
 
 // in case anyone wondering, I am using tiger style from tigerbeetle git repo coding style. its just a style nun much
 
@@ -12,7 +13,8 @@ const welcome_message = "\n" ++
     "1. Addition\n" ++
     "2. Subtraction\n" ++
     "3. Multiplication\n" ++
-    "4. Division\n";
+    "4. Division\n" ++
+    "5. Mathematical Equation\n";
 
 const Error = error{
     InvalidOperation,
@@ -23,6 +25,7 @@ const operation = enum {
     subtraction,
     multiplication,
     division,
+    matheq,
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -49,19 +52,14 @@ pub fn main(init: std.process.Init) !void {
     const line = try t.read_line();
 
     const user_operation: operation = blk: {
-        if (std.mem.eql(u8, line, "1")) {
-            break :blk .addition;
+        switch (line[0]) {
+            '1' => break :blk .addition,
+            '2' => break :blk .subtraction,
+            '3' => break :blk .multiplication,
+            '4' => break :blk .division,
+            '5' => break :blk .matheq,
+            else => return error.InvalidOperation,
         }
-        if (std.mem.eql(u8, line, "2")) {
-            break :blk .subtraction;
-        }
-        if (std.mem.eql(u8, line, "3")) {
-            break :blk .multiplication;
-        }
-        if (std.mem.eql(u8, line, "4")) {
-            break :blk .division;
-        }
-        return Error.InvalidOperation;
     };
 
     try switch (user_operation) {
@@ -69,5 +67,6 @@ pub fn main(init: std.process.Init) !void {
         .subtraction => operations.subtraction_prompt(&t),
         .multiplication => operations.multiplication_prompt(&t),
         .division => operations.division_prompt(&t),
+        .matheq => operations.mathematical_equation(&t),
     };
 }

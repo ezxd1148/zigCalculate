@@ -8,9 +8,12 @@ This is a really simple project that I decided to do. Even though it is simple, 
 
 ### Current Limitation
 
-- [ ] Calculator cant print out exact float.
+Anything checked is marked complete
+
+- [X] Calculator cant print out exact float.
 - [ ] I havent tried if it is really working on all platforms
 - [ ] Error handling
+- [ ] Math eq parsing.
 
 ## Features
 
@@ -18,6 +21,21 @@ This is a really simple project that I decided to do. Even though it is simple, 
 - Subtraction
 - Multiplication
 - Division
+
+One nice addition would be to make a tokenizer to parse mathematical equation. It is actually simple and I have used a tokenizer before using Java. I think I can implement it.
+
+### Math eq Parsing planning
+
+Everything here is inside src/parser.zig
+
+If im not mistaken, it is actually tokenizer -> tokens -> parser.
+
+Tokenizer should have next() that go to the next token starting from pos 0.
+
+Token should have a property of the operators including brackets.
+
+- [X] Tokenizer that checks slice of chars([]u8)
+- [X] honestly ill just brute force it
 
 ## Quick Start
 

@@ -1,65 +1,84 @@
 const std = @import("std");
 const terminal = @import("terminal.zig");
+const tokenizer = @import("tokenizer.zig");
+const parser = @import("parser.zig");
 const Math = std.math;
 
-pub fn addition_prompt(t: *terminal.Terminal) !void {
-    try t.print("Performing addition!\n", .{});
+pub fn addition_prompt(term: *terminal.Terminal) !void {
+    try term.print("Performing addition!\n", .{});
 
-    try t.print("First Number > ", .{});
-    const a = try t.read_line();
+    try term.print("First Number > ", .{});
+    const a = try term.read_line();
 
-    try t.print("Second Number > ", .{});
-    const b = try t.read_line();
-
-    const a_int = try std.fmt.parseFloat(f32, a);
-    const b_int = try std.fmt.parseFloat(f32, b);
-
-    try t.print("{d}\n", .{a_int + b_int});
-}
-
-pub fn subtraction_prompt(t: *terminal.Terminal) !void {
-    try t.print("Performing subtraction!\n", .{});
-
-    try t.print("First Number > ", .{});
-    const a = try t.read_line();
-
-    try t.print("Second Number > ", .{});
-    const b = try t.read_line();
+    try term.print("Second Number > ", .{});
+    const b = try term.read_line();
 
     const a_int = try std.fmt.parseFloat(f32, a);
     const b_int = try std.fmt.parseFloat(f32, b);
 
-    try t.print("{d}\n", .{a_int - b_int});
+    try term.print("{d}\n", .{a_int + b_int});
 }
 
-pub fn multiplication_prompt(t: *terminal.Terminal) !void {
-    try t.print("Performing multiplication!\n", .{});
+pub fn subtraction_prompt(term: *terminal.Terminal) !void {
+    try term.print("Performing subtraction!\n", .{});
 
-    try t.print("First Number > ", .{});
-    const a = try t.read_line();
+    try term.print("First Number > ", .{});
+    const a = try term.read_line();
 
-    try t.print("Second Number > ", .{});
-    const b = try t.read_line();
+    try term.print("Second Number > ", .{});
+    const b = try term.read_line();
 
     const a_int = try std.fmt.parseFloat(f32, a);
     const b_int = try std.fmt.parseFloat(f32, b);
 
-    try t.print("{d}\n", .{a_int * b_int});
+    try term.print("{d}\n", .{a_int - b_int});
 }
 
-pub fn division_prompt(t: *terminal.Terminal) !void {
-    try t.print("Performing division!\n", .{});
+pub fn multiplication_prompt(term: *terminal.Terminal) !void {
+    try term.print("Performing multiplication!\n", .{});
 
-    try t.print("First Number > ", .{});
-    const a = try t.read_line();
+    try term.print("First Number > ", .{});
+    const a = try term.read_line();
 
-    try t.print("Second Number > ", .{});
-    const b = try t.read_line();
+    try term.print("Second Number > ", .{});
+    const b = try term.read_line();
+
+    const a_int = try std.fmt.parseFloat(f32, a);
+    const b_int = try std.fmt.parseFloat(f32, b);
+
+    try term.print("{d}\n", .{a_int * b_int});
+}
+
+pub fn division_prompt(term: *terminal.Terminal) !void {
+    try term.print("Performing division!\n", .{});
+
+    try term.print("First Number > ", .{});
+    const a = try term.read_line();
+
+    try term.print("Second Number > ", .{});
+    const b = try term.read_line();
 
     const a_int = try std.fmt.parseFloat(f32, a);
     const b_int = try std.fmt.parseFloat(f32, b);
 
     // const product_div = try Math.divTrunc(f32, a_int, b_int);
 
-    try t.print("{d}\n", .{a_int / b_int});
+    try term.print("{d}\n", .{a_int / b_int});
+}
+
+pub fn mathematical_equation(term: *terminal.Terminal) !void {
+    try term.print("Solving Mathematical Equation!\n", .{});
+
+    try term.print("Equation > ", .{});
+    const line = try term.read_line();
+
+    var t = tokenizer.Tokenizer{ .src = line };
+    var p = try parser.Parser.init(&t);
+
+    const result = try p.parseExpr();
+    if (p.current != .eof) {
+        return error.UnexpectedTrailingTokens;
+    }
+
+    try term.print("{s} = {d}\n", .{ line, result });
 }
