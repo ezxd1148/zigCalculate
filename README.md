@@ -13,7 +13,7 @@ Anything checked is marked complete
 - [X] Calculator cant print out exact float.
 - [ ] I havent tried if it is really working on all platforms
 - [ ] Error handling
-- [ ] Math eq parsing.
+- [X] Math eq parsing.
 
 ## Features
 
@@ -21,6 +21,7 @@ Anything checked is marked complete
 - Subtraction
 - Multiplication
 - Division
+- Mathematical Equation
 
 One nice addition would be to make a tokenizer to parse mathematical equation. It is actually simple and I have used a tokenizer before using Java. I think I can implement it.
 
