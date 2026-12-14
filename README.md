@@ -29,4 +29,4 @@ For windows, just run the .exe file.
 
 ## AI Declaration
 
-I have not asked any AI to do my code nor do I copy any AI in my code. It is entirely handwritten. Though, I often get stuck debugging unknown error. I just ask gemini and explain it to me without giving the code because essentially the problem is solvable if I understand what went wrong.
+I have not asked any AI to do my code nor do I copy any AI in my code except for build.zig where I asked gemini to write it so that it can compile for all OSes. It is entirely handwritten. Though, I often get stuck debugging unknown error. I just ask gemini and explain it to me without giving the code because essentially the problem is solvable if I understand what went wrong.
