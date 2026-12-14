@@ -32,15 +32,17 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         });
 
-        // Includes the target OS in the binary filename (e.g., zigCalculate-linux, zigCalculate-windows.exe)
-        const exe_name = b.fmt("zigCalculate-{s}", .{@tagName(query.os_tag.?)});
+        // Includes both OS and architecture (e.g., zigCalculate-windows-x86_64.exe)
+        const exe_name = b.fmt("zigCalculate-{s}-{s}", .{
+            @tagName(query.os_tag.?),
+            @tagName(query.cpu_arch.?),
+        });
 
         const exe = b.addExecutable(.{
             .name = exe_name,
             .root_module = root_mod,
         });
 
-        // Install into zig-out/<triple>/zigCalculate-<os>(.exe)
         const install_step = b.addInstallArtifact(exe, .{
             .dest_dir = .{
                 .override = .{
