@@ -1,5 +1,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
+const terminal = @import("terminal.zig");
+const operations = @import("operations.zig");
 
 // in case anyone wondering, I am using tiger style from tigerbeetle git repo coding style. its just a style nun much
 
@@ -13,25 +15,7 @@ const welcome_message = "\n" ++
     "4. Division\n";
 
 const Error = error{
-    EndOfStream,
     InvalidOperation,
-};
-
-const Terminal = struct {
-    allocator: std.mem.Allocator,
-    reader: *std.Io.Reader,
-    writer: *std.Io.Writer,
-
-    pub fn read_line(self: *Terminal) ![]u8 {
-        const line = try self.reader.takeDelimiter('\n') orelse
-            return Error.EndOfStream;
-        return self.allocator.dupe(u8, std.mem.trim(u8, line, " \t\r")); // trim whitespaces and \t\r
-    }
-
-    pub fn print(self: *Terminal, comptime fmt: []const u8, args: anytype) !void {
-        try self.writer.print(fmt, args);
-        try self.writer.flush();
-    }
 };
 
 const operation = enum {
@@ -52,17 +36,17 @@ pub fn main(init: std.process.Init) !void {
     var stdin_reader = std.Io.File.stdin().reader(io, &stdin_buf);
     var stdout_writer = std.Io.File.stdout().writer(io, &stdout_buf);
 
-    var terminal: Terminal = .{
+    var t: terminal.Terminal = .{
         .allocator = allocator,
         .reader = &stdin_reader.interface,
         .writer = &stdout_writer.interface,
     };
 
-    try terminal.print("{s}", .{welcome_message}); // print welcome message set above
+    try t.print("{s}", .{welcome_message}); // print welcome message set above
 
     // ask for user input
-    try terminal.print("> ", .{});
-    const line = try terminal.read_line();
+    try t.print("> ", .{});
+    const line = try t.read_line();
 
     const user_operation: operation = blk: {
         if (std.mem.eql(u8, line, "1")) {
@@ -81,69 +65,9 @@ pub fn main(init: std.process.Init) !void {
     };
 
     try switch (user_operation) {
-        .addition => addition_prompt(&terminal),
-        .subtraction => subtraction_prompt(&terminal),
-        .multiplication => multiplication_prompt(&terminal),
-        .division => division_prompt(&terminal),
+        .addition => operations.addition_prompt(&t),
+        .subtraction => operations.subtraction_prompt(&t),
+        .multiplication => operations.multiplication_prompt(&t),
+        .division => operations.division_prompt(&t),
     };
-}
-
-fn addition_prompt(terminal: *Terminal) !void {
-    try terminal.print("Performing addition!\n", .{});
-
-    try terminal.print("First Number > ", .{});
-    const a = try terminal.read_line();
-
-    try terminal.print("Second Number > ", .{});
-    const b = try terminal.read_line();
-
-    const a_int = try std.fmt.parseInt(i16, a, 10);
-    const b_int = try std.fmt.parseInt(i16, b, 10);
-
-    try terminal.print("{d}\n", .{a_int + b_int});
-}
-
-fn subtraction_prompt(terminal: *Terminal) !void {
-    try terminal.print("Performing subtraction!\n", .{});
-
-    try terminal.print("First Number > ", .{});
-    const a = try terminal.read_line();
-
-    try terminal.print("Second Number > ", .{});
-    const b = try terminal.read_line();
-
-    const a_int = try std.fmt.parseInt(i16, a, 10);
-    const b_int = try std.fmt.parseInt(i16, b, 10);
-
-    try terminal.print("{d}\n", .{a_int - b_int});
-}
-
-fn multiplication_prompt(terminal: *Terminal) !void {
-    try terminal.print("Performing multiplication!\n", .{});
-
-    try terminal.print("First Number > ", .{});
-    const a = try terminal.read_line();
-
-    try terminal.print("Second Number > ", .{});
-    const b = try terminal.read_line();
-
-    const a_int = try std.fmt.parseInt(i16, a, 10);
-    const b_int = try std.fmt.parseInt(i16, b, 10);
-
-    try terminal.print("{d}\n", .{a_int * b_int});
-}
-
-fn division_prompt(terminal: *Terminal) !void {
-    try terminal.print("Performing division!\n", .{});
-
-    try terminal.print("First Number > ", .{});
-    const a = try terminal.read_line();
-
-    try terminal.print("Second Number > ", .{});
-    const b = try terminal.read_line();
-
-    const a_int = try std.fmt.parseInt(i16, a, 10);
-    const b_int = try std.fmt.parseInt(i16, b, 10);
-
-    try terminal.print("{d}\n", .{@divFloor(a_int, b_int)});
 }
