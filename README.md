@@ -6,6 +6,12 @@ A Simple Calculator written in Zig.
 
 This is a really simple project that I decided to do. Even though it is simple, it is not as easy to implement it especially when working with low level language such as Zig. Good thing I have years of experience using it.
 
+### Current Limitation
+
+- [ ] Calculator cant print out exact float.
+- [ ] I havent tried if it is really working on all platforms
+- [ ] Error handling
+
 ## Features
 
 - Addition
