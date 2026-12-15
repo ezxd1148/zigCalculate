@@ -4,8 +4,12 @@ const tokenizer = @import("tokenizer.zig");
 const parser = @import("parser.zig");
 const Math = std.math;
 
-const Error = error{
+// Note for ezxd1148
+// Every input is not checked meaning string input will actually produce error
+
+pub const Error = error{
     UnexpectedTrailingTokens,
+    InvalidInteger,
 };
 
 pub fn addition_prompt(term: *terminal.Terminal) !void {
@@ -17,8 +21,14 @@ pub fn addition_prompt(term: *terminal.Terminal) !void {
     try term.print("Second Number > ", .{});
     const b = try term.read_line();
 
-    const a_int = try std.fmt.parseFloat(f32, a);
-    const b_int = try std.fmt.parseFloat(f32, b);
+    const a_int = std.fmt.parseFloat(f32, a) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ a, err });
+        return Error.InvalidInteger;
+    };
+    const b_int = std.fmt.parseFloat(f32, b) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ b, err });
+        return Error.InvalidInteger;
+    };
 
     try term.print("{d}\n", .{a_int + b_int});
 }
@@ -32,8 +42,14 @@ pub fn subtraction_prompt(term: *terminal.Terminal) !void {
     try term.print("Second Number > ", .{});
     const b = try term.read_line();
 
-    const a_int = try std.fmt.parseFloat(f32, a);
-    const b_int = try std.fmt.parseFloat(f32, b);
+    const a_int = std.fmt.parseFloat(f32, a) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ a, err });
+        return Error.InvalidInteger;
+    };
+    const b_int = std.fmt.parseFloat(f32, b) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ b, err });
+        return Error.InvalidInteger;
+    };
 
     try term.print("{d}\n", .{a_int - b_int});
 }
@@ -47,8 +63,14 @@ pub fn multiplication_prompt(term: *terminal.Terminal) !void {
     try term.print("Second Number > ", .{});
     const b = try term.read_line();
 
-    const a_int = try std.fmt.parseFloat(f32, a);
-    const b_int = try std.fmt.parseFloat(f32, b);
+    const a_int = std.fmt.parseFloat(f32, a) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ a, err });
+        return Error.InvalidInteger;
+    };
+    const b_int = std.fmt.parseFloat(f32, b) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ b, err });
+        return Error.InvalidInteger;
+    };
 
     try term.print("{d}\n", .{a_int * b_int});
 }
@@ -62,8 +84,14 @@ pub fn division_prompt(term: *terminal.Terminal) !void {
     try term.print("Second Number > ", .{});
     const b = try term.read_line();
 
-    const a_int = try std.fmt.parseFloat(f32, a);
-    const b_int = try std.fmt.parseFloat(f32, b);
+    const a_int = std.fmt.parseFloat(f32, a) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ a, err });
+        return Error.InvalidInteger;
+    };
+    const b_int = std.fmt.parseFloat(f32, b) catch |err| {
+        std.debug.print("Not a valid number! ({s}): {}\n", .{ b, err });
+        return Error.InvalidInteger;
+    };
 
     // const product_div = try Math.divTrunc(f32, a_int, b_int);
 

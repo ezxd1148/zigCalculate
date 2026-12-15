@@ -14,7 +14,8 @@ const welcome_message = "\n" ++
     "2. Subtraction\n" ++
     "3. Multiplication\n" ++
     "4. Division\n" ++
-    "5. Mathematical Equation\n";
+    "5. Mathematical Equation\n" ++
+    "q. Quit\n\n";
 
 const Error = error{
     InvalidOperation,
@@ -26,7 +27,13 @@ const operation = enum {
     multiplication,
     division,
     matheq,
+    end,
 };
+
+fn clear_screen(t: *terminal.Terminal) !void {
+    // ansi code on top
+    try t.print("\x1b[2J\x1b[H", .{});
+}
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena;
@@ -45,28 +52,47 @@ pub fn main(init: std.process.Init) !void {
         .writer = &stdout_writer.interface,
     };
 
-    try t.print("{s}", .{welcome_message}); // print welcome message set above
+    while (true) {
+        try clear_screen(&t);
+        try t.print("{s}", .{welcome_message}); // print welcome message set above
 
-    // ask for user input
-    try t.print("> ", .{});
-    const line = try t.read_line();
+        // ask for user input
+        try t.print("> ", .{});
+        const line = try t.read_line();
 
-    const user_operation: operation = blk: {
-        switch (line[0]) {
-            '1' => break :blk .addition,
-            '2' => break :blk .subtraction,
-            '3' => break :blk .multiplication,
-            '4' => break :blk .division,
-            '5' => break :blk .matheq,
-            else => return Error.InvalidOperation,
+        if (std.mem.eql(u8, line, "")) {
+            // restart the loop
+            continue;
         }
-    };
 
-    try switch (user_operation) {
-        .addition => operations.addition_prompt(&t),
-        .subtraction => operations.subtraction_prompt(&t),
-        .multiplication => operations.multiplication_prompt(&t),
-        .division => operations.division_prompt(&t),
-        .matheq => operations.mathematical_equation(&t),
-    };
+        const user_operation: operation = blk: {
+            switch (line[0]) {
+                '1' => break :blk .addition,
+                '2' => break :blk .subtraction,
+                '3' => break :blk .multiplication,
+                '4' => break :blk .division,
+                '5' => break :blk .matheq,
+                'q' => break :blk .end,
+                else => return Error.InvalidOperation,
+            }
+        };
+
+        (switch (user_operation) {
+            .addition => operations.addition_prompt(&t),
+            .subtraction => operations.subtraction_prompt(&t),
+            .multiplication => operations.multiplication_prompt(&t),
+            .division => operations.division_prompt(&t),
+            .matheq => operations.mathematical_equation(&t),
+            .end => break,
+        }) catch |err| switch (err) {
+            operations.Error.InvalidInteger => {
+                try t.print("Enter a valid number!\n", .{});
+            },
+            else => {
+                try t.print("Unknown error: {}\n", .{err});
+            },
+        };
+
+        _ = try t.read_line();
+    }
 }
