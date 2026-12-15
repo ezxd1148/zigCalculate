@@ -4,6 +4,10 @@ const tokenizer = @import("tokenizer.zig");
 const parser = @import("parser.zig");
 const Math = std.math;
 
+const Error = error{
+    UnexpectedTrailingTokens,
+};
+
 pub fn addition_prompt(term: *terminal.Terminal) !void {
     try term.print("Performing addition!\n", .{});
 
@@ -77,7 +81,7 @@ pub fn mathematical_equation(term: *terminal.Terminal) !void {
 
     const result = try p.parseExpr();
     if (p.current != .eof) {
-        return error.UnexpectedTrailingTokens;
+        return Error.UnexpectedTrailingTokens;
     }
 
     try term.print("{s} = {d}\n", .{ line, result });

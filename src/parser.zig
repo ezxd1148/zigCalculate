@@ -1,6 +1,12 @@
 const std = @import("std");
 const t = @import("tokenizer.zig");
 
+const Error = error{
+    DivisionByZero,
+    MismatchedParentheses,
+    UnexpectedToken,
+};
+
 pub const Parser = struct {
     tokenizer: *t.Tokenizer,
     current: t.Token,
@@ -39,7 +45,7 @@ pub const Parser = struct {
             try self.advance();
             const rhs = try self.parseFactor();
             if (op == .slash) {
-                if (rhs == 0) return error.DivisionByZero;
+                if (rhs == 0) return Error.DivisionByZero;
                 result /= rhs;
             } else {
                 result *= rhs;
@@ -64,12 +70,12 @@ pub const Parser = struct {
                 try self.advance();
                 const val = try self.parseExpr();
                 if (self.current != .rparen) {
-                    return error.MismatchedParentheses;
+                    return Error.MismatchedParentheses;
                 }
                 try self.advance();
                 return val;
             },
-            else => return error.UnexpectedToken,
+            else => return Error.UnexpectedToken,
         }
     }
 };

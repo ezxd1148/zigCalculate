@@ -1,6 +1,10 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
+const Error = error{
+    UnexpectedCharacter,
+};
+
 pub const Token = union(enum) {
     number: f64,
     plus, // +
@@ -46,7 +50,7 @@ pub const Tokenizer = struct {
             '/' => .slash,
             '(' => .lparen,
             ')' => .rparen,
-            else => error.UnexpectedCharacter,
+            else => Error.UnexpectedCharacter,
         };
     }
 };

@@ -58,7 +58,7 @@ pub fn main(init: std.process.Init) !void {
             '3' => break :blk .multiplication,
             '4' => break :blk .division,
             '5' => break :blk .matheq,
-            else => return error.InvalidOperation,
+            else => return Error.InvalidOperation,
         }
     };
 
